@@ -1,4 +1,4 @@
-name: Build PureBlack APK & KernelSU Module
+name: Build PureBlack APK
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      - name: Decode optional PKCS12 release keystore
+      - name: Decode PKCS12 release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         shell: bash
@@ -35,7 +35,7 @@ jobs:
             printf '%s' "$KEYSTORE_BASE64" | base64 --decode > app/release.p12
           fi
 
-      - name: Build PureBlack companion + Vector module APK
+      - name: Build PureBlack APK
         shell: bash
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -44,17 +44,6 @@ jobs:
         run: |
           gradle :app:assembleRelease :app:assembleDebug --stacktrace
 
-      - name: Build RRO Overlay APK
-        shell: bash
-        run: |
-          gradle :overlay:assembleRelease --stacktrace
-
-      - name: Package KernelSU Module ZIP
-        shell: bash
-        run: |
-          chmod +x scripts/package-ksu-module.sh
-          sh scripts/package-ksu-module.sh 0.1.0
-
       - name: Upload PureBlack APKs
         uses: actions/upload-artifact@v4
         with:
@@ -62,10 +51,3 @@ jobs:
           path: |
             app/build/outputs/apk/release/*.apk
             app/build/outputs/apk/debug/*.apk
-            overlay/build/outputs/apk/release/*.apk
-
-      - name: Upload KernelSU Module ZIP
-        uses: actions/upload-artifact@v4
-        with:
-          name: PureBlack-KSU-Module
-          path: dist/PureBlack-KSU-*.zip

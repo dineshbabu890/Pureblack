@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.dinesh.pureblack"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.dinesh.pureblack"
