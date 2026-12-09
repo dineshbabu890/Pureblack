@@ -28,14 +28,14 @@ data class PureBlackConfig(
     companion object {
         const val SCHEMA_VERSION = 1
         const val DEFAULT_LUMINANCE_THRESHOLD = 0.10f
-        const val DEFAULT_SATURATION_CAP = 0.12f
+        const val DEFAULT_SATURATION_CAP = 0.20f
 
         fun fromJsonString(json: String): PureBlackConfig {
             val root = JSONObject(json)
             val lum = root.optDouble("luminanceThreshold", DEFAULT_LUMINANCE_THRESHOLD.toDouble())
                 .toFloat().coerceIn(0.01f, 0.30f)
             val sat = root.optDouble("saturationCap", DEFAULT_SATURATION_CAP.toDouble())
-                .toFloat().coerceIn(0.00f, 0.40f)
+                .toFloat().coerceIn(0.00f, 0.65f)
 
             val map = linkedMapOf<String, AppMode>()
             val appsObj = root.optJSONObject("apps")

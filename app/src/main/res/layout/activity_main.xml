@@ -162,7 +162,7 @@
                 android:stepSize="0.01"
                 android:value="0.12"
                 android:valueFrom="0.00"
-                android:valueTo="0.35" />
+                android:valueTo="0.65" />
 
             <!-- Export / Import Preset Buttons -->
             <LinearLayout

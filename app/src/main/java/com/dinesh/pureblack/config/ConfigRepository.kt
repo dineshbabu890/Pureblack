@@ -2,6 +2,7 @@ package com.dinesh.pureblack.config
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.dinesh.pureblack.PureBlackApp
 import com.dinesh.pureblack.model.AppMode
 import com.dinesh.pureblack.model.PureBlackConfig
 
@@ -17,14 +18,21 @@ class ConfigRepository(private val context: Context) {
     }
 
     fun save(config: PureBlackConfig) {
-        prefs.edit().putString(KEY_CONFIG_JSON, config.toJsonString()).apply()
+        val json = config.toJsonString()
+        prefs.edit().putString(KEY_CONFIG_JSON, json).apply()
+        PureBlackApp.remotePrefs?.edit()?.putString(KEY_CONFIG_JSON, json)?.apply()
         context.contentResolver.notifyChange(PureBlackConfigProvider.BASE_URI, null)
+    }
+
+    fun syncToRemote(remotePrefs: SharedPreferences) {
+        val json = load().toJsonString()
+        remotePrefs.edit().putString(KEY_CONFIG_JSON, json).apply()
     }
 
     fun updateThresholds(luminanceThreshold: Float, saturationCap: Float): PureBlackConfig {
         val updated = load().copy(
             luminanceThreshold = luminanceThreshold.coerceIn(0.01f, 0.30f),
-            saturationCap = saturationCap.coerceIn(0.00f, 0.40f)
+            saturationCap = saturationCap.coerceIn(0.00f, 0.65f)
         )
         save(updated)
         return updated
@@ -45,6 +53,6 @@ class ConfigRepository(private val context: Context) {
 
     companion object {
         private const val PREFS_NAME = "pureblack_config"
-        private const val KEY_CONFIG_JSON = "config_json"
+        const val KEY_CONFIG_JSON = "config_json"
     }
 }

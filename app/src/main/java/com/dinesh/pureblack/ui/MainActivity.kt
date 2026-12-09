@@ -137,7 +137,7 @@ class MainActivity : AppCompatActivity() {
     private fun syncSlidersFromConfig() {
         binding.sliderLuminance.value = currentConfig.luminanceThreshold.coerceIn(0.02f, 0.25f)
         binding.tvLuminanceValue.text = String.format(Locale.US, "%.2f", currentConfig.luminanceThreshold)
-        binding.sliderSaturation.value = currentConfig.saturationCap.coerceIn(0.00f, 0.35f)
+        binding.sliderSaturation.value = currentConfig.saturationCap.coerceIn(0.00f, 0.65f)
         binding.tvSaturationValue.text = String.format(Locale.US, "%.2f", currentConfig.saturationCap)
     }
 

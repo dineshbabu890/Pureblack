@@ -2,7 +2,9 @@ package com.dinesh.pureblack.hook
 
 import android.app.Activity
 import android.content.res.ColorStateList
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.PorterDuff
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -20,10 +22,6 @@ import com.dinesh.pureblack.model.AppMode
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 
-/**
- * Hooks Android View/Drawable/Window UI background surfaces while strictly avoiding
- * ImageView, SurfaceView, TextureView, VideoView, and media playback layers.
- */
 object SurfaceHooks {
 
     private const val TAG = "PureBlackSurface"
@@ -34,7 +32,8 @@ object SurfaceHooks {
         hookColorDrawable(module)
         hookGradientDrawable(module)
         hookMaterialShapeDrawable(module, classLoader)
-        hookViewBackgroundColor(module)
+        hookViewBackgrounds(module)
+        hookCanvasDrawColor(module)
     }
 
     private fun isMediaView(view: View): Boolean {
@@ -80,7 +79,6 @@ object SurfaceHooks {
     }
 
     private fun hookWindowSurfaces(module: XposedModule) {
-        // Window.setBackgroundDrawable(Drawable)
         runCatching {
             val method = Window::class.java.getDeclaredMethod("setBackgroundDrawable", Drawable::class.java)
             module.hook(method)
@@ -99,7 +97,6 @@ object SurfaceHooks {
                 }
         }
 
-        // Force #000000 status bar & navigation bar when enabled
         for (barMethodName in listOf("setStatusBarColor", "setNavigationBarColor")) {
             runCatching {
                 val method = Window::class.java.getDeclaredMethod(barMethodName, Int::class.javaPrimitiveType)
@@ -146,7 +143,6 @@ object SurfaceHooks {
     }
 
     private fun hookGradientDrawable(module: XposedModule) {
-        // GradientDrawable.setColor(int)
         runCatching {
             val setColorInt = GradientDrawable::class.java.getDeclaredMethod("setColor", Int::class.javaPrimitiveType)
             module.hook(setColorInt)
@@ -165,7 +161,6 @@ object SurfaceHooks {
                 }
         }
 
-        // GradientDrawable.setColor(ColorStateList)
         runCatching {
             val setColorCsl = GradientDrawable::class.java.getDeclaredMethod("setColor", ColorStateList::class.java)
             module.hook(setColorCsl)
@@ -226,10 +221,10 @@ object SurfaceHooks {
         }
     }
 
-    private fun hookViewBackgroundColor(module: XposedModule) {
+    private fun hookViewBackgrounds(module: XposedModule) {
         runCatching {
-            val method = View::class.java.getDeclaredMethod("setBackgroundColor", Int::class.javaPrimitiveType)
-            module.hook(method)
+            val setBgColor = View::class.java.getDeclaredMethod("setBackgroundColor", Int::class.javaPrimitiveType)
+            module.hook(setBgColor)
                 .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
                 .intercept { chain ->
                     val view = chain.thisObject as? View
@@ -240,6 +235,64 @@ object SurfaceHooks {
                     val color = chain.getArg(0) as? Int
                     if (color != null && DarkSurfaceFilter.shouldCrushToBlack(color, cfg)) {
                         return@intercept chain.proceed(arrayOf<Any?>(Color.BLACK))
+                    }
+                    chain.proceed()
+                }
+        }
+
+        // Handles XML-inflated backgrounds & View.setBackground(Drawable)
+        @Suppress("DEPRECATION")
+        runCatching {
+            val setBgDrawable = View::class.java.getDeclaredMethod("setBackgroundDrawable", Drawable::class.java)
+            module.hook(setBgDrawable)
+                .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+                .intercept { chain ->
+                    val view = chain.thisObject as? View
+                    if (view != null && isMediaView(view)) {
+                        return@intercept chain.proceed()
+                    }
+                    val cfg = RemoteConfigClient.current()
+                    if (cfg.isEnabled) {
+                        val drawable = chain.getArg(0)
+                        if (drawable is ColorDrawable &&
+                            DarkSurfaceFilter.shouldCrushToBlack(drawable.color, cfg)
+                        ) {
+                            return@intercept chain.proceed(arrayOf<Any?>(ColorDrawable(Color.BLACK)))
+                        }
+                    }
+                    chain.proceed()
+                }
+        }
+    }
+
+    private fun hookCanvasDrawColor(module: XposedModule) {
+        runCatching {
+            val drawColor1 = Canvas::class.java.getDeclaredMethod("drawColor", Int::class.javaPrimitiveType)
+            module.hook(drawColor1)
+                .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+                .intercept { chain ->
+                    val cfg = RemoteConfigClient.current()
+                    val color = chain.getArg(0) as? Int
+                    if (color != null && DarkSurfaceFilter.shouldCrushToBlack(color, cfg)) {
+                        return@intercept chain.proceed(arrayOf<Any?>(Color.BLACK))
+                    }
+                    chain.proceed()
+                }
+        }
+
+        runCatching {
+            val drawColor2 = Canvas::class.java.getDeclaredMethod(
+                "drawColor",
+                Int::class.javaPrimitiveType,
+                PorterDuff.Mode::class.java
+            )
+            module.hook(drawColor2)
+                .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+                .intercept { chain ->
+                    val cfg = RemoteConfigClient.current()
+                    val color = chain.getArg(0) as? Int
+                    if (color != null && DarkSurfaceFilter.shouldCrushToBlack(color, cfg)) {
+                        return@intercept chain.proceed(arrayOf<Any?>(Color.BLACK, chain.getArg(1)))
                     }
                     chain.proceed()
                 }
