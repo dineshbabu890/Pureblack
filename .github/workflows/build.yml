@@ -27,10 +27,13 @@ jobs:
           gradle-version: '8.11.1'
 
       - name: Decode optional PKCS12 release keystore
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         shell: bash
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/release.p12
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > app/release.p12
+          fi
 
       - name: Build PureBlack companion + Vector module APK
         shell: bash
