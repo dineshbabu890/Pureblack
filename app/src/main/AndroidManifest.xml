@@ -2,7 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Needed to list installed apps for per-app mode selection -->
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
@@ -25,10 +24,6 @@
             </intent-filter>
         </activity>
 
-        <!--
-          Exported read-only ContentProvider config bridge for One UI 9 / Android 17.
-          Avoids relying on XSharedPreferences.canRead(), and hooked apps fail closed if unreachable.
-        -->
         <provider
             android:name=".config.PureBlackConfigProvider"
             android:authorities="com.dinesh.pureblack.config"
