@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pure_black">#FF000000</color>
+    <color name="oneui_card_bg">#FF0D0D0F</color>
+    <color name="oneui_card_stroke">#FF1F1F23</color>
+    <color name="oneui_surface_alt">#FF151518</color>
+    <color name="text_primary">#FFF5F5F7</color>
+    <color name="text_secondary">#FF9A9AA2</color>
+    <color name="accent_blue">#FF3E8BFF</color>
+    <color name="accent_blue_dim">#263E8BFF</color>
+    <color name="status_active">#FF34D399</color>
+    <color name="status_warn">#FFFBBF24</color>
+</resources>

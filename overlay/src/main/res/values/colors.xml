@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Material You / Monet dark neutral surface tokens (Android 12–17).
+      Remaps system dark grays (#121212, #17171A, #1C1B1F) to true AMOLED #000000
+      while preserving lighter neutral steps (neutral1_0..neutral1_600) for text/icon contrast.
+    -->
+    <color name="system_neutral1_1000">#FF000000</color>
+    <color name="system_neutral1_900">#FF000000</color>
+    <color name="system_neutral1_800">#FF000000</color>
+
+    <color name="system_neutral2_1000">#FF000000</color>
+    <color name="system_neutral2_900">#FF000000</color>
+    <color name="system_neutral2_800">#FF08080A</color>
+
+    <!-- Core Android dark background surfaces -->
+    <color name="background_dark">#FF000000</color>
+    <color name="background_material_dark">#FF000000</color>
+    <color name="background_device_default_dark">#FF000000</color>
+    <color name="background_floating_material_dark">#FF0A0A0C</color>
+    <color name="primary_material_dark">#FF000000</color>
+    <color name="primary_dark_material_dark">#FF000000</color>
+</resources>

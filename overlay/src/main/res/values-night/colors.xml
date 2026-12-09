@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Night-mode overrides ensuring dark surfaces stay true AMOLED black -->
+    <color name="system_neutral1_1000">#FF000000</color>
+    <color name="system_neutral1_900">#FF000000</color>
+    <color name="system_neutral1_800">#FF000000</color>
+    <color name="system_neutral2_1000">#FF000000</color>
+    <color name="system_neutral2_900">#FF000000</color>
+    <color name="background_dark">#FF000000</color>
+    <color name="background_material_dark">#FF000000</color>
+    <color name="background_device_default_dark">#FF000000</color>
+</resources>

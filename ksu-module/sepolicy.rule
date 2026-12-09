@@ -1,0 +1,3 @@
+# Allow system_server and overlay manager to read the mounted PureBlack RRO APK cleanly
+allow system_server system_file file { read open getattr }
+allow overlay_service system_file file { read open getattr }

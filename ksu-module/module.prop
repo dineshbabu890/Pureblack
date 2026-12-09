@@ -1,0 +1,6 @@
+id=pureblack_rro
+name=PureBlack AMOLED RRO
+version=v0.1.0
+versionCode=1
+author=Dinesh Babu
+description=Forces true AMOLED #000000 dark surface tokens via a toggleable RRO overlay for Galaxy Z Fold 8 (One UI 9 / Android 17).
